@@ -189,10 +189,12 @@ The default is `2.0.0`. KtLint 1.x is no longer supported; the 2.x modules use t
 `io.github.ktlint.core`. Gradle version selectors may be used for compatible 2.x releases.
 Prerelease (alpha/beta) versions are not supported.
 
-Custom rulesets can use the native 2.x API. Compatible 1.x rulesets can also be loaded through KtLint's temporary
-compatibility bridge, but **it can omit non-autocorrectable legacy rule violations**. Migrate legacy rules
-to 2.x rather than relying on the bridge. Some compiled 1.x rules use shaded IntelliJ types and cannot link with the
-bridge at all. See the [KtLint migration guide](https://ktlint.github.io/ktlint/dev-snapshot/api/migrate-to-ktlint-2.x/).
+Custom rulesets can use the native 2.x API. Compatible 1.x rulesets can also be loaded through 
+KtLint's temporary compatibility bridge when `kotlinter { allowLegacyRules = true }` is set
+(default `false`; legacy rulesets otherwise fail the build), but **it can omit non-autocorrectable
+legacy rule violations**. Migrate legacy rules to 2.x rather than relying on the bridge. 
+Some compiled 1.x rules use shaded IntelliJ types and cannot link with the bridge at all. 
+See the [KtLint migration guide](https://ktlint.github.io/ktlint/dev-snapshot/api/migrate-to-ktlint-2.x/).
 
 Setting `ignoreFormatFailures` to `false` will configure the `formatKotlin` task to fail the build when auto-format is not able to fix a lint error.
 

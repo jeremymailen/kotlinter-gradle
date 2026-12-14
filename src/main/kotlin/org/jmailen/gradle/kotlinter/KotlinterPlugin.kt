@@ -142,6 +142,7 @@ class KotlinterPlugin : Plugin<Project> {
             ) { lintTask ->
                 lintTask.source(resolvedSources)
                 lintTask.ignoreLintFailures.set(provider { kotlinterExtension.ignoreLintFailures })
+                lintTask.allowLegacyRules.set(provider { kotlinterExtension.allowLegacyRules })
                 lintTask.reports.set(
                     provider {
                         kotlinterExtension.reporters.associateWith { reporter ->
@@ -161,6 +162,7 @@ class KotlinterPlugin : Plugin<Project> {
                 formatTask.source(resolvedSources)
                 formatTask.ignoreFormatFailures.set(provider { kotlinterExtension.ignoreFormatFailures })
                 formatTask.ignoreLintFailures.set(provider { kotlinterExtension.ignoreLintFailures })
+                formatTask.allowLegacyRules.set(provider { kotlinterExtension.allowLegacyRules })
                 formatTask.report.set(reportFile("$id-format.txt"))
             }
             parentFormatTask.configure { formatTask ->

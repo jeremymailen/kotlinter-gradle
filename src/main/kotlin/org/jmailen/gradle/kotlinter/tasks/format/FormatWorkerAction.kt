@@ -25,6 +25,7 @@ abstract class FormatWorkerAction : WorkAction<FormatWorkerParameters> {
     override fun execute() {
         resetEditorconfigCacheIfNeeded(
             changedEditorconfigFiles = parameters.changedEditorConfigFiles,
+            allowLegacyRules = parameters.allowLegacyRules.get(),
             logger = logger,
         )
         val fixes = mutableListOf<String>()
@@ -45,7 +46,8 @@ abstract class FormatWorkerAction : WorkAction<FormatWorkerParameters> {
                     return@forEach
                 }
 
-                val formattedText = ktlintEngine.format(Code.fromFile(file)) { error ->
+                val engine = ktlintEngine(parameters.allowLegacyRules.get())
+                val formattedText = engine.format(Code.fromFile(file)) { error ->
                     val msg = when (error.canBeAutoCorrected) {
                         true -> "${file.path}:${error.line}:${error.col}: Format fixed > [${error.ruleId.value}] ${error.detail}"
                         false -> "${file.path}:${error.line}:${error.col}: Format could not fix > [${error.ruleId.value}] ${error.detail}"

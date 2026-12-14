@@ -20,6 +20,7 @@ internal class LegacyRulesTest : WithGradleTest.Kotlin() {
                 }
                 $repositories
                 dependencies { ktlint(project(':rules')) }
+                kotlinter { allowLegacyRules = true }
                 """.trimIndent(),
             )
         }

@@ -24,6 +24,7 @@ dependencies {
 kotlinter {
     reporters = arrayOf("plain", "checkstyle")
     ignoreLintFailures = true
+    allowLegacyRules = true
 }
 
 tasks.withType<LintTask> {

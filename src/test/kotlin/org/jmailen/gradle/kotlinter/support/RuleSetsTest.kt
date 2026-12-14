@@ -70,7 +70,7 @@ class RuleSetsTest {
     fun `legacy and native rules run together`() {
         val errors = mutableListOf<String>()
         KtLintRuleEngine(
-            ruleProviders = resolveRuleProviders(defaultRuleSetProviders, listOf(TestLegacyProvider())),
+            ruleProviders = resolveRuleProviders(defaultRuleSetProviders, listOf(TestLegacyProvider()), allowLegacyRules = true),
         ).lint(Code.fromSnippet("var legacyValue = 1\n")) {
             errors.add(it.ruleId.value)
         }
@@ -78,14 +78,11 @@ class RuleSetsTest {
     }
 
     @Test
-    fun `non-autocorrectable legacy violations are reported`() {
-        val errors = mutableListOf<Pair<String, Boolean>>()
-        KtLintRuleEngine(
-            ruleProviders = resolveRuleProviders(defaultRuleSetProviders, listOf(TestNonAutocorrectableLegacyProvider())),
-        ).lint(Code.fromSnippet("var legacyValue = 1\n")) {
-            errors.add(it.ruleId.value to it.canBeAutoCorrected)
+    fun `legacy rulesets are rejected unless explicitly allowed`() {
+        val error = assertThrows(IllegalStateException::class.java) {
+            resolveRuleProviders(defaultRuleSetProviders, listOf(TestNonAutocorrectableLegacyProvider()))
         }
-        assertTrue(errors.any { it.first == "legacy-test:no-autocorrect" }, "violation was silently dropped: $errors")
+        assertTrue(error.message?.contains("allowLegacyRules") == true)
     }
 
     @Test
@@ -94,9 +91,9 @@ class RuleSetsTest {
             override fun getRuleProviders(): Set<LegacyRuleProvider> = throw NoClassDefFoundError("shaded ASTNode")
         }
         val error = assertThrows(IllegalStateException::class.java) {
-            resolveRuleProviders(defaultRuleSetProviders, listOf(provider))
+            resolveRuleProviders(defaultRuleSetProviders, listOf(provider), allowLegacyRules = true)
         }
-        assertTrue(error.message!!.contains("migrate the ruleset to the 2.x API"))
+        assertTrue(error.message?.contains("migrate the ruleset to the 2.x API") == true)
     }
 }
 

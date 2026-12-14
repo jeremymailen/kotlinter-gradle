@@ -5,16 +5,27 @@ import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.logging.Logger
 import java.io.File
 
-internal val ktlintEngine = KtLintRuleEngine(
-    ruleProviders = resolveRuleProviders(defaultRuleSetProviders, legacyRuleSetProviders),
-)
+private val engineWithoutLegacyRules by lazy {
+    KtLintRuleEngine(ruleProviders = resolveRuleProviders(defaultRuleSetProviders, legacyRuleSetProviders, allowLegacyRules = false))
+}
 
-internal fun resetEditorconfigCacheIfNeeded(changedEditorconfigFiles: ConfigurableFileCollection, logger: Logger) {
+private val engineWithLegacyRules by lazy {
+    KtLintRuleEngine(ruleProviders = resolveRuleProviders(defaultRuleSetProviders, legacyRuleSetProviders, allowLegacyRules = true))
+}
+
+internal fun ktlintEngine(allowLegacyRules: Boolean): KtLintRuleEngine =
+    if (allowLegacyRules) engineWithLegacyRules else engineWithoutLegacyRules
+
+internal fun resetEditorconfigCacheIfNeeded(
+    changedEditorconfigFiles: ConfigurableFileCollection,
+    logger: Logger,
+    allowLegacyRules: Boolean,
+) {
     val changedFiles = changedEditorconfigFiles.files
     if (changedFiles.any()) {
         logger.info("Editorconfig changed, resetting KtLint caches")
         changedFiles.map(File::toPath).forEach {
-            ktlintEngine.reloadEditorConfigFile(it)
+            ktlintEngine(allowLegacyRules).reloadEditorConfigFile(it)
         }
     }
 }

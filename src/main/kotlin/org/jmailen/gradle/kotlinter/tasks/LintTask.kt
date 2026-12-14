@@ -40,6 +40,7 @@ abstract class LintTask @Inject constructor(
         val workQueue = workerExecutor.ktlintWorkQueue()
         workQueue.submit(LintWorkerAction::class.java) { p ->
             p.name.set(name)
+            p.allowLegacyRules.set(allowLegacyRules)
             p.files.from(source)
             p.projectDirectory.set(projectLayout.projectDirectory.asFile)
             p.reporters.putAll(reports)

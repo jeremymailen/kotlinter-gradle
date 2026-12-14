@@ -30,6 +30,7 @@ abstract class LintWorkerAction : WorkAction<LintWorkerParameters> {
     override fun execute() {
         resetEditorconfigCacheIfNeeded(
             changedEditorconfigFiles = parameters.changedEditorConfigFiles,
+            allowLegacyRules = parameters.allowLegacyRules.get(),
             logger = logger,
         )
         var hasError = false
@@ -49,7 +50,8 @@ abstract class LintWorkerAction : WorkAction<LintWorkerParameters> {
                     return@forEach
                 }
 
-                ktlintEngine.lint(Code.fromFile(file)) { error: LintError ->
+                val engine = ktlintEngine(parameters.allowLegacyRules.get())
+                engine.lint(Code.fromFile(file)) { error: LintError ->
                     hasError = true
                     reporters.onEach { reporter ->
                         // some reporters want relative paths, some want absolute

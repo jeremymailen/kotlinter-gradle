@@ -45,6 +45,7 @@ abstract class FormatTask @Inject constructor(
         val workQueue = workerExecutor.ktlintWorkQueue()
         workQueue.submit(FormatWorkerAction::class.java) { p ->
             p.name.set(name)
+            p.allowLegacyRules.set(allowLegacyRules)
             p.files.from(source)
             p.projectDirectory.set(projectLayout.projectDirectory.asFile)
             p.output.set(report)

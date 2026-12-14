@@ -12,7 +12,11 @@ import java.util.ServiceLoader
 internal fun resolveRuleProviders(
     providers: Iterable<RuleSetV2Provider>,
     legacyProviders: Iterable<RuleSetProviderV3> = emptyList(),
+    allowLegacyRules: Boolean = false,
 ): Set<RuleV2Provider> {
+    // The bridge can silently drop violations from non-autocorrectable legacy rules, and that cannot be detected
+    // statically, so any legacy ruleset requires an explicit opt-in.
+    check(allowLegacyRules || !legacyProviders.iterator().hasNext()) { LEGACY_NOT_ALLOWED_ERROR }
     val native = providers.sortedBy { if (it.id.value == "standard") 0 else 1 }.flatMap { it.getRuleProviders() }
     val legacy = try {
         legacyProviders.flatMap { it.getRuleProviders() }.map { provider ->
@@ -39,6 +43,10 @@ internal fun resolveRuleProviders(
 // https://github.com/jeremymailen/kotlinter-gradle/issues/101
 val defaultRuleSetProviders: List<RuleSetV2Provider> =
     ServiceLoader.load(RuleSetV2Provider::class.java).toList()
+
+internal const val LEGACY_NOT_ALLOWED_ERROR =
+    "Legacy KtLint rulesets were found on the ktlint classpath. The compatibility bridge may silently omit their " +
+        "non-autocorrectable violations. Migrate them to the 2.x API, or set `kotlinter { allowLegacyRules = true }` to load them anyway."
 
 internal const val LEGACY_ERROR =
     "Unable to load a legacy KtLint ruleset. Its binary may be incompatible with KtLint 2.x; migrate the ruleset to the 2.x API."

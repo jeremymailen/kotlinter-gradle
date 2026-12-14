@@ -103,7 +103,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - gradle: 9.0.0
+          - gradle: 9.4.1
             java: 17
             agp: 9.2.1
           - gradle: 9.9.4

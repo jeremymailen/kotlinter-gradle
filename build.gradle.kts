@@ -93,8 +93,8 @@ tasks {
     }
     withType<KotlinJvmCompile>().configureEach {
         compilerOptions {
-            apiVersion.set(KotlinVersion.KOTLIN_2_0)
-            languageVersion.set(KotlinVersion.KOTLIN_2_0)
+            apiVersion.set(KotlinVersion.KOTLIN_2_2)
+            languageVersion.set(KotlinVersion.KOTLIN_2_2)
             jvmTarget.set(JvmTarget.fromTarget(targetJavaVersion.majorVersion))
         }
     }

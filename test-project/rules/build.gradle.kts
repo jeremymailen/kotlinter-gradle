@@ -14,5 +14,5 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 }
 
 dependencies {
-    compileOnly("io.github.ktlint.core:ktlint-cli-ruleset-core:2.0.0-ALPHA-5")
+    compileOnly("io.github.ktlint.core:ktlint-cli-ruleset-core:2.0.0")
 }

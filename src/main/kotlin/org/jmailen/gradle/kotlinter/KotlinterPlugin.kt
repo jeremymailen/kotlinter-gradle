@@ -93,7 +93,7 @@ class KotlinterPlugin : Plugin<Project> {
             !ktlintVersion.startsWith('[') && !ktlintVersion.startsWith('(') &&
             !isSupportedKtLintVersion(ktlintVersion)
         ) {
-            throw GradleException("Kotlinter requires KtLint 2.x starting with 2.0.0-ALPHA-5; requested $ktlintVersion")
+            throw GradleException("Kotlinter requires KtLint 2.0.0 or newer; requested $ktlintVersion")
         }
         // Use individual ktlint dependencies rather than the CLI to avoid variant selection issues
         val deps = listOf(
@@ -124,7 +124,7 @@ class KotlinterPlugin : Plugin<Project> {
                 selection.candidate.module.startsWith("ktlint-") &&
                 !isSupportedKtLintVersion(selection.candidate.version)
             ) {
-                selection.reject("Kotlinter requires KtLint 2.x starting with 2.0.0-ALPHA-5")
+                selection.reject("Kotlinter requires KtLint 2.0.0 or newer")
             }
         }
     }
@@ -176,19 +176,7 @@ class KotlinterPlugin : Plugin<Project> {
         }
 }
 
-internal fun isSupportedKtLintVersion(version: String): Boolean {
-    val match = Regex("""^(\d+)\.(\d+)\.(\d+)(?:-([A-Za-z]+)-?(\d+)?)?""").matchEntire(version)
-        ?: return false
-    val (major, minor, patch, qualifier, qualifierNumber) = match.destructured
-    if (major.toIntOrNull() != 2) return false
-    if (minor.toIntOrNull() == null || patch.toIntOrNull() == null) return false
-    if (minor.toInt() > 0 || patch.toInt() > 0 || qualifier.isEmpty()) return true
-    return when (qualifier.lowercase()) {
-        "alpha" -> (qualifierNumber.toIntOrNull() ?: return false) >= 5
-        "beta", "rc" -> true
-        else -> false
-    }
-}
+internal fun isSupportedKtLintVersion(version: String): Boolean = Regex("""^2\.\d+\.\d+$""").matches(version)
 
 internal val String.id: String
     get() = split(" ").first()

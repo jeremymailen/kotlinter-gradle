@@ -41,7 +41,7 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
                 """
 
                 kotlinter {
-                    ktlintVersion = '2.0.0-ALPHA-5'
+                    ktlintVersion = '2.0.0'
                     reporters = ['checkstyle', 'html', 'json', 'plain', 'sarif']
                     ignoreLintFailures = true
                 }
@@ -70,15 +70,15 @@ internal class ExtensionTest : WithGradleTest.Kotlin() {
     }
 
     @Test
-    fun `ktlint version below alpha 5 fails resolution`() {
+    fun `ktlint version prerelease fails resolution`() {
         projectRoot.resolve("build.gradle") {
-            appendText("\nkotlinter { ktlintVersion = '2.0.0-ALPHA-4' }\n")
+            appendText("\nkotlinter { ktlintVersion = '2.0.0-ALPHA-5' }\n")
         }
         projectRoot.resolve("src/main/kotlin/KotlinClass.kt") {
             writeText(kotlinClass("KotlinClass"))
         }
         buildAndFail("lintKotlinMain").apply {
-            assertTrue(output.contains("Kotlinter requires KtLint 2.x starting with 2.0.0-ALPHA-5"))
+            assertTrue(output.contains("Kotlinter requires KtLint 2.0.0 or newer"))
         }
     }
 

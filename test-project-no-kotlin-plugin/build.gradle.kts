@@ -6,7 +6,7 @@ plugins {
 
 // Configure Kotlinter
 configure<org.jmailen.gradle.kotlinter.KotlinterExtension> {
-    ktlintVersion = "2.0.0-ALPHA-5"
+    ktlintVersion = "2.0.0"
     ignoreFormatFailures = true
     ignoreLintFailures = false
     reporters = arrayOf("plain", "checkstyle")

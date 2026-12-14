@@ -14,6 +14,6 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 }
 
 dependencies {
-    compileOnly("io.github.ktlint.core:ktlint-com-pinterest-backward-compatibility:2.0.0-ALPHA-5")
-    compileOnly("io.github.ktlint.core:ktlint-rule-engine-core:2.0.0-ALPHA-5")
+    compileOnly("io.github.ktlint.core:ktlint-com-pinterest-backward-compatibility:2.0.0")
+    compileOnly("io.github.ktlint.core:ktlint-rule-engine-core:2.0.0")
 }

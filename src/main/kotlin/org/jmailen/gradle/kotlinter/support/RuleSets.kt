@@ -48,7 +48,7 @@ internal val legacyRuleSetProviders: List<RuleSetProviderV3> = try {
         if (it.isNotEmpty()) {
             Logging.getLogger("org.jmailen.gradle.kotlinter.rules").warn(
                 "Legacy KtLint rulesets are loaded through the upstream compatibility bridge. " +
-                    "KtLint 2.0.0-ALPHA-5 may omit non-autocorrectable violations; migrate these rulesets to the 2.x API.",
+                    "KtLint 2.x may omit non-autocorrectable violations; migrate these rulesets to the 2.x API.",
             )
         }
     }

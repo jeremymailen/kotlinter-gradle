@@ -91,8 +91,12 @@ plugins {
 
 - Kotlin -- generally compatible so long as the language features are supported by the version of ktlint selected
 - Gradle 9.0+
-- Java 17+ to run Gradle
 - Ktlint 2.0+
+- Java 17+ to run Gradle
+
+For the previous 5.x releases, you need
+- Gradle 8.4+
+- Ktlint 1.0+
 
 ### Features
 

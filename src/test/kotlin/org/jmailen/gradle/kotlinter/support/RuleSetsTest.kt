@@ -78,6 +78,17 @@ class RuleSetsTest {
     }
 
     @Test
+    fun `non-autocorrectable legacy violations are reported`() {
+        val errors = mutableListOf<Pair<String, Boolean>>()
+        KtLintRuleEngine(
+            ruleProviders = resolveRuleProviders(defaultRuleSetProviders, listOf(TestNonAutocorrectableLegacyProvider())),
+        ).lint(Code.fromSnippet("var legacyValue = 1\n")) {
+            errors.add(it.ruleId.value to it.canBeAutoCorrected)
+        }
+        assertTrue(errors.any { it.first == "legacy-test:no-autocorrect" }, "violation was silently dropped: $errors")
+    }
+
+    @Test
     fun `legacy linkage failures explain migration requirement`() {
         val provider = object : RuleSetProviderV3(LegacyRuleSetId("broken")) {
             override fun getRuleProviders(): Set<LegacyRuleProvider> = throw NoClassDefFoundError("shaded ASTNode")
@@ -97,6 +108,18 @@ class TestRule(id: String) : RuleV2(RuleId(id), About("maintainer"))
 
 class TestLegacyProvider : RuleSetProviderV3(LegacyRuleSetId("legacy-test")) {
     override fun getRuleProviders() = setOf(LegacyRuleProvider { TestLegacyRule() })
+}
+
+class TestNonAutocorrectableLegacyProvider : RuleSetProviderV3(LegacyRuleSetId("legacy-test")) {
+    override fun getRuleProviders() = setOf(LegacyRuleProvider { TestNonAutocorrectableLegacyRule() })
+}
+
+class TestNonAutocorrectableLegacyRule :
+    LegacyRule(LegacyRuleId("legacy-test:no-autocorrect"), About("maintainer")),
+    RuleAutocorrectApproveHandler {
+    override fun beforeVisitChildNodes(node: ASTNode, emit: (Int, String, Boolean) -> AutocorrectDecision) {
+        if (node.elementType == ElementType.VAR_KEYWORD) emit(node.startOffset, "legacy var", false)
+    }
 }
 
 class TestLegacyRule :

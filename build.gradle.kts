@@ -23,7 +23,7 @@ val webUrl = "https://github.com/jeremymailen/kotlinter-gradle"
 val projectDescription = "Lint and formatting for Kotlin using ktlint with configuration-free setup on JVM and Android projects"
 val targetJavaVersion = JavaVersion.VERSION_17
 
-version = "5.7.1"
+version = "6.0.0"
 group = "org.jmailen.gradle"
 description = projectDescription
 

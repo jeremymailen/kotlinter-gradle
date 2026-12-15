@@ -18,11 +18,13 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 
 dependencies {
     ktlint(project(":rules"))
+    ktlint(project(":legacy-rules"))
 }
 
 kotlinter {
     reporters = arrayOf("plain", "checkstyle")
     ignoreLintFailures = true
+    allowLegacyRules = true
 }
 
 tasks.withType<LintTask> {

@@ -21,6 +21,7 @@ import org.gradle.work.InputChanges
 import org.gradle.workers.WorkQueue
 import org.gradle.workers.WorkerExecutionException
 import org.gradle.workers.WorkerExecutor
+import org.jmailen.gradle.kotlinter.KotlinterExtension.Companion.DEFAULT_ALLOW_LEGACY_RULES
 import org.jmailen.gradle.kotlinter.KotlinterExtension.Companion.DEFAULT_IGNORE_LINT_FAILURES
 import org.jmailen.gradle.kotlinter.support.defaultWorkerJvmArgs
 import org.jmailen.gradle.kotlinter.support.findApplicableEditorConfigFiles
@@ -37,6 +38,9 @@ abstract class ConfigurableKtLintTask(projectLayout: ProjectLayout, objectFactor
 
     @Input
     open val ignoreLintFailures: Property<Boolean> = objectFactory.property(default = DEFAULT_IGNORE_LINT_FAILURES)
+
+    @Input
+    open val allowLegacyRules: Property<Boolean> = objectFactory.property(default = DEFAULT_ALLOW_LEGACY_RULES)
 
     @Classpath
     val ktlintClasspath: ConfigurableFileCollection = objectFactory.fileCollection()

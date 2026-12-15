@@ -1,7 +1,7 @@
 package org.jmailen.gradle.kotlinter.tasks.format
 
-import com.pinterest.ktlint.rule.engine.api.Code
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
+import io.github.ktlint.core.rule.engine.api.Code
+import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision
 import org.gradle.api.logging.LogLevel
 import org.gradle.api.logging.Logger
 import org.gradle.api.logging.Logging
@@ -25,6 +25,7 @@ abstract class FormatWorkerAction : WorkAction<FormatWorkerParameters> {
     override fun execute() {
         resetEditorconfigCacheIfNeeded(
             changedEditorconfigFiles = parameters.changedEditorConfigFiles,
+            allowLegacyRules = parameters.allowLegacyRules.get(),
             logger = logger,
         )
         val fixes = mutableListOf<String>()
@@ -45,7 +46,8 @@ abstract class FormatWorkerAction : WorkAction<FormatWorkerParameters> {
                     return@forEach
                 }
 
-                val formattedText = ktlintEngine.format(Code.fromFile(file)) { error ->
+                val engine = ktlintEngine(parameters.allowLegacyRules.get())
+                val formattedText = engine.format(Code.fromFile(file)) { error ->
                     val msg = when (error.canBeAutoCorrected) {
                         true -> "${file.path}:${error.line}:${error.col}: Format fixed > [${error.ruleId.value}] ${error.detail}"
                         false -> "${file.path}:${error.line}:${error.col}: Format could not fix > [${error.ruleId.value}] ${error.detail}"

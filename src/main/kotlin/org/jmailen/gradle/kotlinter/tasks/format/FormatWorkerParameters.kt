@@ -7,6 +7,7 @@ import org.gradle.workers.WorkParameters
 
 interface FormatWorkerParameters : WorkParameters {
     val name: Property<String>
+    val allowLegacyRules: Property<Boolean>
     val changedEditorConfigFiles: ConfigurableFileCollection
     val files: ConfigurableFileCollection
     val projectDirectory: RegularFileProperty

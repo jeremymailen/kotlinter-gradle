@@ -75,6 +75,21 @@ class SortedThreadSafeReporterWrapperTest {
     }
 
     @Test
+    fun reportsDifferentViolationsAtTheSamePosition() {
+        val fileName = "Sample.kt"
+        val first = LintError(1, 2, RuleId("custom:a"), "first", false).toCliError()
+        val second = LintError(1, 2, RuleId("custom:b"), "second", false).toCliError()
+
+        reporter.onLintError(fileName, second)
+        reporter.onLintError(fileName, first)
+        reporter.afterAll()
+
+        val inOrder = inOrder(wrapped)
+        inOrder.verify(wrapped).onLintError(fileName, first)
+        inOrder.verify(wrapped).onLintError(fileName, second)
+    }
+
+    @Test
     fun afterIsNotDirectlyDelegated() {
         val fileName = "fileName"
 

@@ -27,12 +27,9 @@ class SortedThreadSafeReporterWrapper(private val wrapped: ReporterV2) : Reporte
     override fun onLintError(file: String, ktlintCliError: KtlintCliError) {
         lintErrorReports.putIfAbsent(
             file,
-            ConcurrentSkipListSet { o1, o2 ->
-                when (o1.line == o2.line) {
-                    true -> o1.col.compareTo(o2.col)
-                    false -> o1.line.compareTo(o2.line)
-                }
-            },
+            ConcurrentSkipListSet(
+                compareBy({ it.line }, { it.col }, { it.ruleId }, { it.detail }, { it.status }),
+            ),
         )
         lintErrorReports[file]!!.add(ktlintCliError)
     }
